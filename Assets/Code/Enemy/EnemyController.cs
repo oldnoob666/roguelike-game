@@ -7,7 +7,7 @@ public class EnemyController : MonoBehaviour
 
     [Header("生命")]
     [SerializeField, Min(1)] private int maxHealth = 100;//敌人最大生命
-    [SerializeField, Min(0f)] private float invulnerableDuration = 0.5f;//敌人受伤后的无敌时间
+    [SerializeField, Min(0f)] private float invulnerableDuration = 0.2f;//敌人受伤后的无敌时间
 
     public int MaxHealth => maxHealth;
     public float InvulnerableDuration => invulnerableDuration;
@@ -51,8 +51,10 @@ public class EnemyController : MonoBehaviour
 
     private Rigidbody2D body;
     private CharacterHealth health;
+    private static readonly int FacingParameter = Animator.StringToHash("facing");
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private bool hasDirectionalAnimation;
     private Vector2 homePosition;
     private Vector2 lastSeenPosition;
     private float lastSeenTime;
@@ -72,6 +74,8 @@ public class EnemyController : MonoBehaviour
         health.InitializeEnemy(this);
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        hasDirectionalAnimation = animator != null && animator.runtimeAnimatorController != null &&
+            System.Array.Exists(animator.parameters, parameter => parameter.nameHash == FacingParameter);
         body.gravityScale = 0f;
         body.freezeRotation = true;
         homePosition = body.position;
@@ -133,11 +137,27 @@ public class EnemyController : MonoBehaviour
         body.velocity = waiting || offset.magnitude <= stopDistance ?
             Vector2.zero : offset.normalized * speed;
 
-        if (spriteRenderer != null && Mathf.Abs(body.velocity.x) > 0.01f)
-            spriteRenderer.flipX = body.velocity.x > 0f; // 原野猪贴图默认朝左。
+        Vector2 velocity = body.velocity;
+        bool moving = velocity.sqrMagnitude > 0.01f;
+        if (moving)
+        {
+            if (hasDirectionalAnimation)
+            {
+                // 素材从下到上有五个朝向，左侧三个朝向用右侧的图帧镜像。
+                float angle = Mathf.Atan2(Mathf.Abs(velocity.x), -velocity.y);
+                int facing = Mathf.RoundToInt(angle * (4f / Mathf.PI));
+                animator.SetFloat(FacingParameter, facing);
+                if (spriteRenderer != null)
+                    spriteRenderer.flipX = facing > 0 && facing < 4 && velocity.x < 0f;
+            }
+            else if (spriteRenderer != null && Mathf.Abs(velocity.x) > 0.01f)
+            {
+                spriteRenderer.flipX = velocity.x > 0f;
+            }
+        }
 
-        SetAnimationBool("walk", CurrentState == EnemyState.Patrol && body.velocity.sqrMagnitude > 0.01f);
-        SetAnimationBool("run", CurrentState == EnemyState.Chase && body.velocity.sqrMagnitude > 0.01f);
+        SetAnimationBool("walk", CurrentState == EnemyState.Patrol && moving);
+        SetAnimationBool("run", CurrentState == EnemyState.Chase && moving);
     }
 
     internal void SetAnimationBool(string parameter, bool value)

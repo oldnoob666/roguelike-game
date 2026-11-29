@@ -35,7 +35,7 @@ public class RestorationPotion : MonoBehaviour
 
     public void UsePotion()
     {
-        switch (potionType)
+        switch (potionType)     
         {
             case PotionType.HealthRestore:
                 ReHealth(addAmount);

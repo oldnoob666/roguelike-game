@@ -6,18 +6,20 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 菜单用于重新生成接入结果；不会在打开项目时自动修改场景。
+// 菜单使用现有敌人预制体配置场景。
 public static class EnemyIntegrationSetup
 {
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string PrefabPath = "Assets/Prefab/Enemy_Boar.prefab";
-    private const string ArtPath = "Assets/Art/Enemies/Boar/";
+    private const string PrefabPath = "Assets/Prefab/Enemy_SquareMonster.prefab";
 
     [MenuItem("Tools/Enemies/Setup Sample Scene")]
     public static void Setup()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
+
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        if (prefab == null) throw new InvalidOperationException("Square monster prefab is missing.");
 
         EditorSceneManager.OpenScene(ScenePath);
         var player = UnityEngine.Object.FindObjectOfType<Player>();
@@ -29,36 +31,10 @@ public static class EnemyIntegrationSetup
         collider.size = new Vector2(5.5f, 10f);
         player.rb.freezeRotation = true;
 
-        var prototype = new GameObject("Enemy_Boar");
-        prototype.transform.localScale = Vector3.one * 1.6f;
-        var renderer = prototype.AddComponent<SpriteRenderer>();
-        renderer.sprite = AssetDatabase.LoadAllAssetsAtPath(ArtPath + "Sprites/Idle/Idle-Sheet.png")
-            .OfType<Sprite>().OrderBy(sprite => sprite.name).First();
-        renderer.sortingLayerName = "Player";
-        renderer.sortingOrder = 0;
-        var animator = prototype.AddComponent<Animator>();
-        animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
-            ArtPath + "Animations/Enemy_boar.controller");
-        var body = prototype.AddComponent<Rigidbody2D>();
-        body.gravityScale = 0f;
-        body.freezeRotation = true;
-        body.interpolation = RigidbodyInterpolation2D.Interpolate;
-        var hitbox = prototype.AddComponent<CapsuleCollider2D>();
-        hitbox.isTrigger = true;
-        hitbox.direction = CapsuleDirection2D.Horizontal;
-        hitbox.size = new Vector2(1.7f, 1.05f);
-        hitbox.offset = new Vector2(-0.1f, 0.65f);
-        prototype.AddComponent<EnemyController>();
-        var healthSettings = new SerializedObject(prototype.GetComponent<EnemyController>());
-        healthSettings.FindProperty("invulnerableDuration").floatValue = 0.12f;
-        healthSettings.ApplyModifiedPropertiesWithoutUndo();
-        var prefab = PrefabUtility.SaveAsPrefabAsset(prototype, PrefabPath);
-        UnityEngine.Object.DestroyImmediate(prototype);
-
         var positions = new[] { new Vector2(-5, -3), new Vector2(5, 1), new Vector2(0, 6) };
         for (int index = 0; index < positions.Length; index++)
         {
-            string objectName = "Enemy_Boar_" + (index + 1);
+            string objectName = "Enemy_SquareMonster_" + (index + 1);
             var instance = GameObject.Find(objectName);
             if (instance == null) instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             instance.name = objectName;

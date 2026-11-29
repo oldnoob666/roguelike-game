@@ -8,7 +8,8 @@ public class SimpleWeaponController : MonoBehaviour//挂载到武器上的武器
     private PlayerStats playerStats;//玩家的统一数值组件
     private BulletNumberController bulletNumberControll;
     private float nextFireTime;//处理开火间隔的数值
-    private Vector2 aimDirection = Vector2.right;//武器朝向
+    public Vector2 aimDirection = Vector2.right;//武器朝向
+    private Vector2 countAimDir = Vector2.zero;
 
     private void Awake()
     {
@@ -18,6 +19,7 @@ public class SimpleWeaponController : MonoBehaviour//挂载到武器上的武器
 
     public void AimAt(Vector2 targetPosition)//接收来自玩家的鼠标输入，转化成武器的移动
     {
+        countAimDir = aimDirection;
         Vector2 direction =
             targetPosition - (Vector2)transform.position;//求direction的方向向量，目标位置 − 武器位置 = 武器指向目标的向量，很重要。
 
@@ -25,11 +27,20 @@ public class SimpleWeaponController : MonoBehaviour//挂载到武器上的武器
             return;//如果方向向量的平方长度小于0.0001f，说明目标位置和武器位置几乎重合，直接返回。
 
         aimDirection = direction.normalized;//将方向向量归一化，得到单位向量，表示武器的朝向。
+        if (aimDirection.x < 0f)
+        {
+            //countAimDir.x = Mathf.Abs(aimDirection.x);
+            transform.localScale = new Vector3(0.4f,-0.4f,0.4f);
+        }
+        else
+        {
+            transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
+        }
 
-        float angle = Mathf.Atan2(
-            aimDirection.y,
-            aimDirection.x
-        ) * Mathf.Rad2Deg;//使用Atan2函数计算武器的旋转角度，返回值是弧度，需要乘以Rad2Deg转换为角度。
+            float angle = Mathf.Atan2(
+                countAimDir.y,
+                countAimDir.x
+            ) * Mathf.Rad2Deg;//使用Atan2函数计算武器的旋转角度，返回值是弧度，需要乘以Rad2Deg转换为角度。
 
         transform.rotation = Quaternion.Euler(0f, 0f, angle);//将武器的旋转设置为计算出的角度，使用Quaternion.Euler创建一个绕Z轴旋转的四元数。由于z轴垂直于2D平面，所以我们只需要设置z轴的旋转角度。
     }

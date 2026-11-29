@@ -85,7 +85,7 @@ public class PlayerStatsIntegrationTests
         stats.AddFireBaseCooldown(-0.5f);
         foreach (var other in Object.FindObjectsOfType<EnemyController>())
             other.enabled = false;
-        var enemy = GameObject.Find("Enemy_Boar_2").GetComponent<EnemyController>();
+        var enemy = GameObject.Find("Enemy_SquareMonster_2").GetComponent<EnemyController>();
         enemy.transform.position = new Vector2(5f, 0f);
         Physics2D.SyncTransforms();
         var weapon = scenePlayer.GetComponent<SimpleWeaponManager>();

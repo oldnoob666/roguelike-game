@@ -17,7 +17,7 @@ public class SimpleWeaponManager : MonoBehaviour//中转站作用，负责接收
     {
         if (currentWeapon == null)
             return false;
-
+    
         return currentWeapon.TryFire();//调用SimpleWeaponController里的TryFire
     }
 }
