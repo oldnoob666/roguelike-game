@@ -12,6 +12,7 @@ public class EnemyDeadState : EnemyStateBase
         enemy.SetAnimationBool("dead", true);
         // 即使没有动画，或者动画事件丢失，也保证能销毁尸体。
         Object.Destroy(enemy.gameObject, enemy.DeathDelay);
+        
     }
 
     // 死亡后不再执行普通逻辑或移动。

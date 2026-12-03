@@ -184,6 +184,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e71a8f8f95e47b1b930e638f7074c91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxHealth: 100
+  invulnerableDuration: 0.5
 --- !u!114 &5360529814105655775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,3 +213,18 @@ MonoBehaviour:
   hurtDuration: 0.3
   knockbackSpeed: 4
   deathDelay: 0.5
+  IsDead:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 51c0377514aef0d44b33f3ef6036e0dd, type: 2}
+        m_TargetAssemblyTypeName: EnemyDeadSO, Roguelike.Runtime
+        m_MethodName: EventRised
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2

@@ -53,7 +53,7 @@ public class PlayerHealth : MonoBehaviour//挂载在player身上，负责死亡�
                                                                              //SceneManager.LoadScene(sceneIndex);
     }
 
-    private void OnGUI()//将角色血量在ui上简易显示
+    private void OnGUI()
     {
         
         if (health.IsDead)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(CharacterHealth))]
 public class EnemyController : MonoBehaviour
@@ -66,6 +67,8 @@ public class EnemyController : MonoBehaviour
     private EnemyChaseState chaseState;
     private EnemyHurtState hurtState;
     private EnemyDeadState deadState;
+
+    public UnityEvent IsDead;
 
     private void Awake()
     {
@@ -200,6 +203,8 @@ public class EnemyController : MonoBehaviour
     private void OnDead()
     {
         SwitchState(EnemyState.Dead);
+        IsDead.Invoke();
+
     }
 
     private void OnTriggerStay2D(Collider2D other)
