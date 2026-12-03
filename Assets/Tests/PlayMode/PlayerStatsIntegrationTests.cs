@@ -7,12 +7,14 @@ using UnityEngine.TestTools;
 public class PlayerStatsIntegrationTests
 {
     private GameObject player;
+    private EnemyDeadSO enemyDead;
     private Scene combatScene;
 
     [UnityTearDown]
     public IEnumerator Cleanup()
     {
         if (player != null) Object.DestroyImmediate(player);
+        if (enemyDead != null) Object.DestroyImmediate(enemyDead);
         if (combatScene.IsValid() && combatScene.isLoaded)
         {
             SceneManager.SetActiveScene(SceneManager.CreateScene("EmptyStatsTestScene"));
@@ -36,6 +38,43 @@ public class PlayerStatsIntegrationTests
         stats.AddHealth(20);
         Assert.AreEqual(170, health.MaxHealth);
         Assert.AreEqual(140, health.currentHealth, "Maximum health bonuses do not heal the player.");
+    }
+
+    [Test]
+    public void ThirdExperiencePointRaisesAndRestoresHealthAndAmmo()
+    {
+        player = new GameObject("ExperienceRewardPlayer");
+        player.SetActive(false);
+        var stats = player.AddComponent<PlayerStats>();
+        stats.playerBaseHealth = 100;
+        stats.bulletsBaseNumber = 20;
+        var health = player.AddComponent<CharacterHealth>();
+        var bullets = player.AddComponent<BulletNumberController>();
+        enemyDead = ScriptableObject.CreateInstance<EnemyDeadSO>();
+        var experience = player.AddComponent<EXPManager>();
+        experience.EnemyDead = enemyDead;
+        experience.PlayerStats = stats;
+        experience.BulletNumberController = bullets;
+        player.SetActive(true);
+        health.TakeDamage(40, Vector2.zero);
+        bullets.currentBullets = 5;
+
+        enemyDead.EventRised();
+        Assert.AreEqual(15, bullets.currentBullets);
+        enemyDead.EventRised();
+        Assert.AreEqual(100, health.MaxHealth);
+        Assert.AreEqual(60, health.currentHealth);
+        Assert.AreEqual(20, stats.bulletsNumber);
+        Assert.AreEqual(20, bullets.currentBullets);
+
+        enemyDead.EventRised();
+
+        Assert.AreEqual(3, experience.Exp);
+        Assert.AreEqual(110, health.MaxHealth);
+        Assert.AreEqual(70, health.currentHealth);
+        Assert.AreEqual(30, stats.bulletsNumber);
+        Assert.AreEqual(30, bullets.currentBullets);
+        Assert.AreEqual(30, stats.playerTakeDamage);
     }
 
     [Test]
